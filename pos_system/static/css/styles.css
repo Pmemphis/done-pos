@@ -1,0 +1,1325 @@
+/* General Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* Ensures padding and border are included in element's total width/height */
+}
+
+html, body {
+    height: 100%; /* Ensure html and body take full viewport height */
+    overflow: hidden; /* Prevent default body scroll, letting wrapper/main-content handle it */
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f0f2f5;
+    color: #333;
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+}
+
+/* --- Custom Scrollbar Styles (for elements with overflow-y: auto) --- */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+
+/* --- Status Badges (Moved from inline style) --- */
+.status-pending { background-color: #fff3cd; color: #856404; } /* Orange-yellow */
+.status-completed { background-color: #d4edda; color: #155724; } /* Green */
+.status-cancelled { background-color: #f8d7da; color: #721c24; } /* Red */
+.status-processing { background-color: #d1ecf1; color: #0c5460; } /* Blue-light */
+.status-confirmed { background-color: #d4edda; color: #155724; } /* Green */
+.status-seated { background-color: #cce5ff; color: #004085; } /* Light Blue */
+.status-available { background-color: #e2f0d9; color: #38761d; } /* Light Green */
+.status-occupied { background-color: #ffe6cc; color: #cc6600; } /* Light Orange */
+.status-needs-cleaning { background-color: #f2dede; color: #a94442; } /* Light Red */
+.status-out-for-delivery { background-color: #dbe4ff; color: #3a5795; } /* Light Purple-blue */
+.status-preparing { background-color: #fffacd; color: #8a6d3b; } /* Light Yellow-brown */
+
+
+/* --- Wrapper for the entire layout (Sidebar + Main Content) --- */
+#wrapper {
+    display: flex; /* Establishes a flex container for sidebar and main content */
+    height: 100vh; /* Wrapper takes full viewport height */
+    background-color: #f4f7f6;
+}
+
+/* --- Left Sidebar Navigation --- */
+#sidebar {
+    width: 250px; /* Fixed width for the sidebar */
+    background-color: #2c3e50; /* Dark blue-gray */
+    color: #ecf0f1; /* Light text color */
+    padding: 20px;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+    overflow-y: auto; /* Enable scrolling for sidebar content if it overflows */
+    flex-shrink: 0; /* Prevent sidebar from shrinking */
+}
+
+.sidebar-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.sidebar-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #ecf0f1;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    flex-grow: 1; /* Allows menu to take available space */
+}
+
+.sidebar-menu li {
+    margin-bottom: 10px;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    color: #ecf0f1;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    font-weight: 500;
+}
+
+.sidebar-menu a i {
+    margin-right: 10px;
+    font-size: 1.1rem;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    background-color: #34495e; /* Slightly lighter dark blue-gray */
+    color: var(--accent-color, #e74c3c); /* Use accent color for active/hover */
+}
+
+/* --- Main Content Area --- */
+.main-content {
+    flex-grow: 1;
+    padding: 30px;
+    display: flex; /* Make it a flex container */
+    flex-direction: column; /* Stack header and sections vertically */
+    /* Calculate height to fill remaining space, allowing it to scroll if content overflows */
+    height: calc(100vh - 60px); /* 100vh minus header height + some margin */
+    overflow-y: auto; /* Main scrollbar for the dashboard content */
+}
+
+/* --- Main Header (Top bar in content area) --- */
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    background-color: #ffffff;
+    padding: 20px 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    flex-shrink: 0; /* Prevent header from shrinking */
+}
+
+.main-header h2 {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #34495e;
+}
+
+/* --- User Profile (in header and sidebar) --- */
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-profile .avatar {
+    width: 45px;
+    height: 45px;
+    background-color: var(--accent-color, #e74c3c); /* Use accent color */
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+.user-info span {
+    display: block;
+    color: #34495e;
+    font-weight: 500;
+}
+
+.user-info small {
+    color: #7f8c8d;
+    font-size: 0.85rem;
+}
+
+.logout-btn {
+    background: none;
+    border: none;
+    color: var(--accent-color, #e74c3c);
+    cursor: pointer;
+    font-size: 1.5rem;
+    margin-left: 15px;
+    transition: color 0.3s ease;
+}
+
+.logout-btn:hover {
+    color: #c0392b;
+}
+
+/* --- Section Base Styling --- */
+section {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    margin-bottom: 30px;
+    flex-grow: 1; /* Allow sections to grow and fill remaining space */
+    display: flex; /* Make sections flex containers for their content */
+    flex-direction: column; /* Stack content within sections vertically */
+    overflow: hidden; /* Hide overflow for the section itself, pushing scroll to children */
+    height: 100%; /* Ensure section takes full height of its main-content parent */
+    min-height: 0; /* Crucial for flex items to allow overflow */
+}
+
+section h2 {
+    font-size: 1.8rem;
+    color: #34495e;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 10px;
+    flex-shrink: 0; /* Prevent h2 from shrinking */
+}
+
+/* --- Dashboard Grid & Metric Cards --- */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.metric-card {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    transition: transform 0.2s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+}
+
+.metric-card h3 {
+    font-size: 1.2rem;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.metric-card p {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+.metric-card.revenue p { color: #27ae60; } /* Green for revenue */
+.metric-card.orders p { color: #f39c12; } /* Orange for orders */
+.metric-card.products p { color: #3498db; } /* Blue for products */
+.metric-card.low-stock p { color: #e74c3c; } /* Red for low stock */
+
+/* --- Data Tables --- */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th, .data-table td {
+    border: 1px solid #e0e0e0;
+    padding: 12px 15px;
+    text-align: left;
+}
+
+.data-table th {
+    background-color: #f8f8f8;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.data-table tr:nth-child(even) {
+    background-color: #fdfdfd;
+}
+
+.data-table tr:hover {
+    background-color: #f0f0f0;
+}
+
+/* --- Form Elements --- */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #34495e;
+}
+
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1rem;
+    box-sizing: border-box; /* Include padding in width */
+}
+
+/* --- Buttons --- */
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+.btn-primary {
+    background-color: #28a745; /* Green */
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #218838;
+    transform: translateY(-1px);
+}
+
+.btn-danger {
+    background-color: #dc3545; /* Red */
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+    transform: translateY(-1px);
+}
+
+.btn-secondary { /* Added for Clear Cart */
+    background-color: #6c757d; /* Gray */
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-info { /* Added for Hold Order */
+    background-color: #17a2b8; /* Cyan/Info */
+    color: white;
+}
+
+.btn-info:hover {
+    background-color: #138496;
+}
+
+.btn-sm {
+    padding: 5px 10px;
+    font-size: 0.85rem;
+}
+
+/* --- Sales Section Specific Styles --- */
+.sales-section {
+    padding: 20px; /* Reduced padding slightly from general section */
+    flex-grow: 1; /* Allow sales section to grow within main-content */
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Important for flex children to size correctly */
+    min-height: 0; /* Allow flex item to shrink and trigger overflow */
+}
+
+.sales-content-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* Space between panels */
+    flex-grow: 1; /* Allow wrapper to take available height */
+    overflow: hidden; /* Prevent overflow on this wrapper */
+    height: 100%; /* Ensure it takes full height of its parent section */
+    min-height: 0; /* Allow flex item to shrink and trigger overflow */
+}
+
+@media (min-width: 1024px) { /* Apply two-column layout on large screens */
+    .sales-content-wrapper {
+        flex-direction: row;
+    }
+}
+
+.products-panel {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1; /* Allows it to take available space */
+    height: 100%; /* Ensure it takes full height of its parent column */
+    min-height: 0; /* Allow flex item to shrink below content size if needed, enabling overflow */
+    overflow: hidden; /* Hide overflow for the panel itself */
+}
+
+.products-panel .section-title { /* Specific title for products panel */
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #34495e;
+    margin-bottom: 20px;
+    border-bottom: none; /* Remove border from here */
+    padding-bottom: 0;
+    flex-shrink: 0; /* Prevent title from shrinking */
+}
+
+.search-bar-container {
+    position: relative;
+    margin-bottom: 20px;
+    flex-shrink: 0; /* Prevent search bar from shrinking */
+}
+
+.search-input {
+    width: 100%;
+    padding: 12px 15px 12px 40px; /* Left padding for icon */
+    border: 1px solid #e0e0e0;
+    border-radius: 25px;
+    font-size: 1rem;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #4CAF50; /* Green focus ring */
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 1.1rem;
+}
+
+.categories-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f8f8f8;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    flex-shrink: 0; /* Prevent categories nav from shrinking */
+}
+
+.category-btn {
+    background-color: #e0e0e0;
+    border: 1px solid #ccc;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Increased gap for icon/text */
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.category-btn span {
+    background-color: #c0c0c0;
+    padding: 2px 8px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    color: #555;
+    font-weight: 600;
+}
+
+.category-btn.active,
+.category-btn:hover {
+    background-color: #4CAF50; /* Green accent color */
+    color: white;
+    border-color: #4CAF50;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.category-btn.active span,
+.category-btn:hover span {
+    background-color: rgba(255, 255, 255, 0.3);
+    color: white;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); /* Slightly larger min-width for cards */
+    gap: 20px;
+    flex-grow: 1; /* Allow product grid to take remaining space */
+    overflow-y: auto; /* Scrollbar for products */
+    padding-right: 10px; /* Space for scrollbar */
+    min-height: 0; /* Crucial for flex items with overflow */
+}
+
+.product-card {
+    background-color: #fefefe;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    padding: 15px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #eee;
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.product-card img {
+    max-width: 100%;
+    height: 100px; /* Slightly increased image height */
+    object-fit: contain;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+.product-card h4 {
+    font-size: 1.15rem; /* Slightly larger product name */
+    margin-bottom: 5px;
+    color: #34495e;
+    font-weight: 600;
+}
+
+.product-card .category-text {
+    font-size: 0.9rem; /* Slightly larger category text */
+    color: #7f8c8d;
+    margin-bottom: 8px;
+}
+
+.product-card .price {
+    font-size: 1.3rem; /* Larger price */
+    font-weight: 700;
+    color: #27ae60;
+    margin-bottom: 10px;
+}
+
+.product-card .add-to-dish-btn {
+    background-color: #28a745; /* Green for add button */
+    color: white;
+    padding: 10px 15px; /* Increased padding */
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    width: 100%;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.product-card .add-to-dish-btn:hover {
+    background-color: #218838;
+}
+
+.product-card .add-to-dish-btn:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+
+/* Styles for product cards when they have quantity controls (i.e., in cart) */
+.product-card.with-quantity .add-to-dish-btn {
+    display: none; /* Hide add button when quantity controls are shown */
+}
+
+.product-card .quantity-controls {
+    display: none; /* Hidden by default */
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 10px; /* Space from price */
+}
+
+.product-card.with-quantity .quantity-controls {
+    display: flex; /* Show when product is in cart */
+}
+
+.product-card .quantity-controls button {
+    background-color: #4CAF50; /* Green for quantity buttons */
+    color: white;
+    border: none;
+    padding: 6px 12px; /* Adjusted padding */
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.3rem; /* Larger font for +/- */
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.product-card .quantity-controls button:hover {
+    background-color: #388E3C; /* Darker green on hover */
+}
+
+.product-card .quantity-controls .quantity {
+    background-color: #e0e0e0;
+    color: #333;
+    padding: 6px 15px; /* Adjusted padding */
+    border-radius: 5px;
+    margin: 0 8px; /* Increased margin */
+    font-weight: bold;
+    min-width: 35px; /* Slightly wider */
+    text-align: center;
+    font-size: 1.1rem; /* Larger quantity number */
+}
+
+/* --- Cashier Cart Section (Right Panel) --- */
+.cashier-cart-section {
+    width: 350px; /* Fixed width for the cart section on large screens */
+    background-color: #ffffff;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* Adjusted shadow for consistency */
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    flex-shrink: 0; /* Prevent cart from shrinking */
+    height: 100%; /* Ensure it takes full height of its parent column */
+    min-height: 0; /* Crucial for flex items with overflow */
+}
+
+.cashier-cart-section .section-title { /* Specific title for order cart */
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #34495e;
+    margin-bottom: 20px;
+    border-bottom: none; /* Remove border from here */
+    padding-bottom: 0;
+    flex-shrink: 0; /* Prevent title from shrinking */
+}
+
+.customer-info-inputs {
+    margin-bottom: 20px;
+    flex-shrink: 0; /* Prevent inputs from shrinking */
+}
+
+.customer-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    font-size: 1rem;
+    margin-bottom: 10px; /* Space between inputs */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.customer-input:focus {
+    outline: none;
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+}
+
+.cart-items {
+    list-style: none;
+    padding: 10px;
+    flex-grow: 1; /* Allow cart items to take available space */
+    margin-bottom: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: #fcfcfc;
+    overflow-y: auto; /* Scrollbar for cart items */
+    min-height: 0; /* Crucial for flex items with overflow */
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed #e0e0e0;
+    font-size: 0.95rem;
+}
+
+.cart-item:last-child {
+    border-bottom: none;
+}
+
+.cart-item-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 5px;
+    object-fit: cover;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.cart-item-details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.cart-item-name {
+    font-weight: 600;
+    color: #34495e;
+    margin-bottom: 2px;
+}
+
+.cart-item-price {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+
+.cart-item-quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.cart-item-quantity-controls button {
+    background-color: #e0e0e0;
+    border: 1px solid #ccc;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #333;
+    transition: background-color 0.2s ease;
+}
+
+.cart-item-quantity-controls button:hover {
+    background-color: #d0d0d0;
+}
+
+.cart-item-quantity-controls span {
+    font-weight: 600;
+    min-width: 25px;
+    text-align: center;
+    color: #2c3e50;
+}
+
+.cart-item-remove {
+    background: none;
+    border: none;
+    color: #e74c3c;
+    cursor: pointer;
+    font-size: 1.1rem;
+    margin-left: 10px;
+    transition: color 0.2s ease;
+}
+
+.cart-item-remove:hover {
+    color: #c0392b;
+}
+
+.no-items-message {
+    text-align: center;
+    color: #888;
+    padding: 20px;
+    font-style: italic;
+}
+
+.cart-summary {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 15px;
+    margin-top: auto; /* Push summary to bottom */
+    flex-shrink: 0;
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+    color: #555;
+}
+
+.summary-label {
+    font-weight: 500;
+}
+
+.summary-value {
+    font-weight: 600;
+}
+
+.total-line {
+    font-size: 1.6rem; /* Larger total font size */
+    font-weight: 700;
+    color: #2c3e50;
+    margin-top: 15px;
+}
+
+.total-value {
+    color: #27ae60; /* Green for total amount */
+}
+
+.payment-methods {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Three columns for payment methods */
+    gap: 10px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.payment-method-btn {
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f8f8f8;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+}
+
+.payment-method-btn i {
+    margin-right: 8px;
+}
+
+.payment-method-btn.active {
+    background-color: #4CAF50; /* Green active state */
+    color: white;
+    border-color: #4CAF50;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.payment-method-btn:hover:not(.active) {
+    background-color: #e0e0e0;
+}
+
+.checkout-actions {
+    display: flex;
+    flex-direction: column; /* Stack buttons vertically */
+    gap: 10px;
+}
+
+.action-btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: bold;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.action-btn i {
+    margin-right: 8px;
+}
+
+.checkout-btn {
+    background-color: #28a745; /* Green */
+    color: white;
+}
+.checkout-btn:hover {
+    background-color: #218838;
+    transform: translateY(-1px);
+}
+
+.clear-cart-btn {
+    background-color: #dc3545; /* Red */
+    color: white;
+}
+.clear-cart-btn:hover {
+    background-color: #c82333;
+    transform: translateY(-1px);
+}
+
+.hold-order-btn {
+    background-color: #ffc107; /* Yellow/Amber */
+    color: #333; /* Dark text for contrast */
+}
+.hold-order-btn:hover {
+    background-color: #e0a800;
+    transform: translateY(-1px);
+}
+
+.print-btn {
+    background-color: #6c757d; /* Gray for print button */
+    color: white;
+    margin-top: 15px; /* Space from other action buttons */
+}
+.print-btn:hover {
+    background-color: #5a6268;
+}
+
+
+/* --- Product List View (Management) --- */
+#product-list-view,
+#supplier-list,
+#category-list,
+#order-list {
+    list-style: none;
+    padding: 0;
+}
+
+#product-list-view li,
+#supplier-list li,
+#category-list li {
+    background-color: #fff;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #e0e6ed;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+#product-list-view li button,
+#supplier-list li button,
+#category-list li button {
+    padding: 8px 15px;
+    font-size: 0.85rem;
+    margin-left: 10px;
+}
+#product-list-view li button:first-of-type { /* Edit button */
+    background-color: #f39c12; /* Orange */
+    color: white;
+}
+#product-list-view li button:first-of-type:hover {
+    background-color: #e67e22;
+}
+#product-list-view li button:last-of-type, /* Delete button */
+#supplier-list li button:last-of-type,
+#category-list li button:last-of-type {
+    background-color: #e74c3c; /* Red */
+}
+#product-list-view li button:last-of-type:hover,
+#supplier-list li button:last-of-type:hover,
+#category-list li button:last-of-type:hover {
+    background-color: #c0392b;
+}
+
+
+/* --- Inventory Table --- */
+#inventory-table {
+    width: 100%;
+    border-collapse: separate; /* Use separate for rounded corners */
+    border-spacing: 0; /* Remove default spacing */
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden; /* Ensure border-radius applies to table */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+#inventory-table th,
+#inventory-table td {
+    border-bottom: 1px solid #e0e6ed;
+    padding: 15px;
+    text-align: left;
+}
+#inventory-table th {
+    background-color: #f5f7fa; /* Lighter header background */
+    color: #4a4e69;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+#inventory-table tbody tr:nth-child(even) {
+    background-color: #fcfcfc; /* Subtle zebra striping */
+}
+#inventory-table tbody tr:hover {
+    background-color: #eaf0f6;
+}
+/* Apply border-radius to first/last header cells */
+#inventory-table th:first-child { border-top-left-radius: 8px; }
+#inventory-table th:last-child { border-top-right-radius: 8px; }
+
+.low-stock-status {
+    color: #e67e22; /* Orange for low stock */
+    font-weight: bold;
+}
+.out-of-stock-status {
+    color: #e74c3c; /* Red for out of stock */
+    font-weight: bold;
+}
+
+/* --- Order History --- */
+#order-list {
+    list-style: none;
+    padding: 0;
+}
+
+#order-list li {
+    background-color: #fff;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    border: 1px solid #e0e6ed;
+}
+#order-list li h3 {
+    color: #2b2d42;
+    margin-bottom: 10px;
+}
+#order-list li p {
+    margin: 5px 0;
+    color: #555;
+}
+#order-list li ul {
+    list-style: disc;
+    margin-left: 20px;
+    padding-left: 0;
+    margin-top: 10px;
+    color: #666;
+    font-size: 0.95em;
+}
+#order-list li ul li {
+    background-color: transparent;
+    border: none;
+    padding: 3px 0;
+    margin-bottom: 0;
+    box-shadow: none;
+}
+#order-list li hr {
+    border: 0;
+    border-top: 1px dashed #ccc;
+    margin: 15px 0;
+}
+#order-list li button {
+    background-color: #e74c3c;
+    padding: 8px 15px;
+    font-size: 0.9rem;
+    margin-top: 15px;
+}
+#order-list li button:hover {
+    background-color: #c0392b;
+}
+
+
+/* --- Reports --- */
+#report-summary {
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    border: 1px solid #e0e6ed;
+}
+
+#report-summary p {
+    font-size: 1rem;
+    margin: 0;
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+#report-summary p strong {
+    color: #2b2d42;
+    display: block; /* Ensure title is on its own line */
+    margin-bottom: 5px;
+    font-size: 1.1em;
+}
+#report-summary p span {
+    display: block;
+    font-size: 2em; /* Larger numbers */
+    font-weight: bold;
+    color: #3498db; /* Blue for the numbers */
+}
+
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 1023px) { /* Adjust breakpoint for sales section */
+    .sales-content-wrapper {
+        flex-direction: column;
+    }
+    .cashier-cart-section {
+        width: 100%; /* Full width cart on smaller screens */
+        margin-top: 20px; /* Space between product list and cart */
+    }
+}
+
+@media (max-width: 992px) {
+    #sidebar {
+        width: 80px; /* Collapse sidebar on medium screens */
+        padding: 15px 0;
+    }
+    .sidebar-header h1 {
+        display: none; /* Hide title */
+    }
+    .sidebar-header .sidebar-logo {
+        margin: 0 auto; /* Center logo */
+    }
+    .sidebar-menu a {
+        justify-content: center; /* Center icons */
+        padding: 15px 0;
+    }
+    .sidebar-menu a i {
+        margin-right: 0; /* Remove space */
+        font-size: 1.5em; /* Larger icon */
+    }
+    .sidebar-menu a span { /* Assuming you'd wrap text in a span for this */
+        display: none; /* Hide text */
+    }
+    .main-header {
+        padding: 15px 20px;
+    }
+    main {
+        padding: 20px;
+    }
+    .dashboard-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    #wrapper {
+        flex-direction: column; /* Stack sidebar and main content on small screens */
+    }
+    #sidebar {
+        width: 100%; /* Full width sidebar */
+        height: auto; /* Auto height */
+        position: relative; /* No longer fixed */
+        flex-direction: row; /* Layout sidebar header and menu horizontally */
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+    }
+    .sidebar-header {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+    }
+    .sidebar-header h1 {
+        display: block; /* Show title again */
+        font-size: 1.2em;
+    }
+    .sidebar-menu {
+        display: none; /* Hide menu by default on small screens */
+        /* You'd need JS to toggle this menu visible (e.g., hamburger icon) */
+        flex-direction: column;
+        width: 100%;
+        margin-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 15px;
+    }
+    #main-content {
+        padding-left: 0; /* No left padding from sidebar */
+    }
+    main {
+        padding: 15px; /* Smaller padding for main content */
+    }
+    .dashboard-grid {
+        grid-template-columns: 1fr; /* Single column for dashboard cards */
+    }
+    /* Adjusted for Sales section on small screens */
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); /* Smaller product cards */
+    }
+    .main-header .user-profile {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .main-header .user-profile .logout-btn {
+        margin-left: 0;
+        align-self: flex-end;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-header {
+        flex-direction: column; /* Stack header title and buttons */
+        align-items: flex-start;
+        padding: 15px;
+    }
+    .main-header h2 {
+        margin-bottom: 10px;
+    }
+    .action-btn {
+        width: 100%; /* Full width buttons */
+        justify-content: center;
+    }
+    /* Further adjustment for Sales section on very small screens */
+    .product-grid {
+        grid-template-columns: 1fr; /* Stack product cards vertically */
+    }
+    .payment-methods {
+        grid-template-columns: 1fr; /* Stack payment buttons vertically */
+    }
+}
+
+/* --- PRINT RECEIPT STYLES ADDITIONS (for styles.css) --- */
+
+/* Styles for the print button in order history */
+.order-actions .print-receipt-btn {
+    background-color: #3498db; /* Blue for print button */
+    color: white;
+    padding: 6px 12px;
+    font-size: 0.85em;
+    border-radius: 5px;
+    transition: background-color 0.2s ease;
+}
+
+.order-actions .print-receipt-btn:hover {
+    background-color: #2980b9;
+}
+
+/* Styles for the receipt content when displayed in print window */
+/* These styles are embedded directly in the print window HTML for consistency */
+/* However, if you want to ensure they are available in the main app's CSS for some reason, you can add them here */
+/* For optimal print control, embedding them directly in the new window is often better. */
+
+/* @media print rules */
+/* These rules will apply ONLY when the page is being printed */
+@media print {
+    /* Hide everything on the main page by default */
+    body * {
+        visibility: hidden;
+    }
+
+    /* Make the receipt content visible */
+    #receipt-template, #receipt-template * {
+        visibility: visible;
+    }
+
+    /* Position the receipt content for printing */
+    #receipt-template {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        /* You can adjust max-width here if you want a narrower printout */
+        /* max-width: 300px; */
+        /* margin: 0 auto; */
+    }
+
+    /* General print adjustments */
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: white !important;
+        color: black !important;
+        -webkit-print-color-adjust: exact; /* For background colors */
+        print-color-adjust: exact;
+    }
+
+    /* Ensure text is black and readable */
+    .receipt-container, .receipt-container * {
+        color: black !important;
+        background-color: white !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        border: none !important;
+    }
+
+    /* Specific receipt element styles for print */
+    .receipt-container {
+        font-family: 'monospace', 'Arial', sans-serif; /* Use a monospaced font for classic receipt look */
+        font-size: 10px; /* Smaller font for receipts */
+        line-height: 1.2;
+        padding: 5mm; /* Add some margin for printing */
+    }
+
+    .receipt-header, .receipt-details, .receipt-items-list, .receipt-summary, .receipt-footer {
+        margin-bottom: 5px;
+        padding-bottom: 3px;
+        border-bottom: 1px dashed #000; /* Black dashed line for print */
+    }
+    .receipt-header h2 {
+        font-size: 1.2em;
+        margin: 3px 0;
+        text-align: center;
+    }
+    .receipt-header p, .receipt-footer p {
+        font-size: 0.9em;
+        margin: 1px 0;
+        text-align: center;
+    }
+    .receipt-details p {
+        margin: 1px 0;
+    }
+    .receipt-items-list h3 {
+        font-size: 1em;
+        margin-top: 5px;
+        margin-bottom: 3px;
+    }
+    .receipt-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2px;
+    }
+    .receipt-summary .total-line {
+        border-top: 2px solid #000; /* Solid line for total */
+        padding-top: 5px;
+        margin-top: 5px;
+        font-size: 1.1em;
+    }
+}

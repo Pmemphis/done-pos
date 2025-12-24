@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS System Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Your custom CSS file -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+</head>
+<body>
+    <div id="wrapper">
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <h1>POS Dashboard</h1>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" onclick="showPage('dashboard')" class="active"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+                <li><a href="#" onclick="showPage('sales')"><i class="fas fa-cash-register"></i> Sales</a></li>
+                <li><a href="#" onclick="showPage('products')"><i class="fas fa-box"></i> Products</a></li>
+                <li><a href="#" onclick="showPage('inventory')"><i class="fas fa-warehouse"></i> Inventory</a></li>
+                <li><a href="#" onclick="showPage('suppliers')"><i class="fas fa-truck"></i> Suppliers</a></li>
+                <li><a href="#" onclick="showPage('categories')"><i class="fas fa-tags"></i> Categories</a></li>
+                <li><a href="#" onclick="showPage('orders')"><i class="fas fa-history"></i> Order History</a></li>
+                <li><a href="#" onclick="showPage('reports')"><i class="fas fa-chart-pie"></i> Reports</a></li>
+            </ul>
+            <div class="user-profile mt-auto p-4 flex items-center justify-center border-t border-gray-700">
+                <div class="avatar" id="logged-in-user-avatar">A</div>
+                <div class="user-info text-center">
+                    <span id="logged-in-username">Admin</span>
+                    <small id="logged-in-user-role">Administrator</small>
+                </div>
+                <button onclick="logout()" class="logout-btn ml-auto" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h2 id="main-header-title">Dashboard</h2>
+                <div class="user-profile" id="logged-in-user-profile">
+                    <div class="avatar" id="logged-in-user-avatar">A</div>
+                    <div class="user-info">
+                        <span id="logged-in-username">Admin</span>
+                        <small id="logged-in-user-role">Administrator</small>
+                    </div>
+                    <button onclick="logout()" class="logout-btn" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard">
+                <h2>Dashboard Overview</h2>
+                <div class="dashboard-grid">
+                    <div class="metric-card revenue">
+                        <h3>Total Revenue</h3>
+                        <p id="total-revenue-card">KSh 0.00</p>
+                    </div>
+                    <div class="metric-card orders">
+                        <h3>Total Orders</h3>
+                        <p id="total-orders-card">0</p>
+                    </div>
+                    <div class="metric-card products">
+                        <h3>Total Products</h3>
+                        <p id="total-products-card">0</p>
+                    </div>
+                    <div class="metric-card low-stock">
+                        <h3>Low Stock Items</h3>
+                        <p id="low-stock-items-card">0</p>
+                    </div>
+                </div>
+                <div class="mt-8">
+                    <h3>Recent Orders</h3>
+                    <div class="overflow-x-auto">
+                        <table class="data-table w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Order ID</th>
+                                    <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Customer</th>
+                                    <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Total</th>
+                                    <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-orders-body">
+                                <!-- Recent orders will be dynamically loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sales Section -->
+            <section id="sales" style="display:none;" class="sales-section">
+                <div class="sales-content-wrapper">
+                    <!-- Products Panel (Left Side) -->
+                    <div class="products-panel">
+                        <h2 class="section-title">Process Sale</h2>
+                        <div class="search-bar-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="product-search-admin" placeholder="Search product here..." class="search-input">
+                        </div>
+                        <div class="categories-nav" id="categories-nav-admin">
+                            <!-- Categories will be dynamically loaded here by app.js -->
+                        </div>
+                        <div id="product-list" class="product-grid">
+                            <!-- Product cards will be dynamically loaded here by app.js -->
+                        </div>
+                    </div>
+
+                    <!-- Cart Section (Right Side) -->
+                    <div class="cashier-cart-section">
+                        <h2 class="section-title">Order Cart</h2>
+                        <div class="customer-info-inputs">
+                            <input type="text" id="customer-name-admin" placeholder="Customer Name" class="customer-input">
+                            <input type="tel" id="customer-phone-admin" placeholder="Customer Phone" class="customer-input">
+                        </div>
+                        <ul id="cart-list" class="cart-items">
+                            <!-- Cart items will be loaded here by JS -->
+                            <li class="no-items-message">No items in cart.</li>
+                        </ul>
+                        <div class="cart-summary">
+                            <div class="summary-line">
+                                <span class="summary-label">Subtotal</span>
+                                <span id="subtotal-admin" class="summary-value">KSh 0.00</span>
+                            </div>
+                            <div class="summary-line">
+                                <span class="summary-label">Tax (5%)</span>
+                                <span id="tax-admin" class="summary-value">KSh 0.00</span>
+                            </div>
+                            <div class="summary-line total-line">
+                                <span class="summary-label">Total</span>
+                                <span id="total-admin" class="summary-value total-value">KSh 0.00</span>
+                            </div>
+                        </div>
+                        <div class="payment-methods">
+                            <button class="payment-method-btn active" data-method="Cash"><i class="fas fa-money-bill-wave"></i> Cash</button>
+                            <button class="payment-method-btn" data-method="Card"><i class="fas fa-credit-card"></i> Card</button>
+                            <button class="payment-method-btn" data-method="Mpesa"><i class="fas fa-qrcode"></i> Mpesa</button>
+                        </div>
+                        <div class="checkout-actions">
+                            <button id="checkout-btn" class="action-btn checkout-btn">
+                                <i class="fas fa-check-circle"></i> Checkout
+                            </button>
+                            <button class="action-btn clear-cart-btn">
+                                <i class="fas fa-trash-alt"></i> Clear Cart
+                            </button>
+                            <button class="action-btn hold-order-btn">
+                                <i class="fas fa-pause-circle"></i> Hold Order
+                            </button>
+                        </div>
+                        <button id="print-receipt-btn-admin" class="action-btn print-btn hidden">
+                            <i class="fas fa-print"></i> Print Last Receipt
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products" style="display:none;">
+                <h2>Product Management</h2>
+                <form id="product-form" class="form-grid">
+                    <div class="form-group">
+                        <label for="product-name">Product Name:</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-category">Category:</label>
+                        <input type="text" id="product-category" placeholder="e.g., Drinks, Food" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-price">Price:</label>
+                        <input type="number" id="product-price" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-stock">Stock Quantity:</label>
+                        <input type="number" id="product-stock" min="0" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary col-span-2">Add Product</button>
+                </form>
+
+                <h3>Product List</h3>
+                <div class="overflow-x-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-list-view">
+                            <!-- Products will be dynamically loaded here by app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Inventory Section -->
+            <section id="inventory" style="display:none;">
+                <h2>Inventory Management</h2>
+                <div class="form-group">
+                    <label for="stock-threshold">Show items with stock less than:</label>
+                    <input type="number" id="stock-threshold" value="10" min="0">
+                </div>
+                <h3>Low Stock Items</h3>
+                <div class="overflow-x-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Price</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table">
+                            <!-- Inventory items will be dynamically loaded here by app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Suppliers Section -->
+            <section id="suppliers" style="display:none;">
+                <h2>Supplier Management</h2>
+                <form id="supplier-form" class="form-grid">
+                    <div class="form-group">
+                        <label for="supplier-name">Supplier Name:</label>
+                        <input type="text" id="supplier-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="supplier-phone">Phone:</label>
+                        <input type="text" id="supplier-phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplier-company">Company:</label>
+                        <input type="text" id="supplier-company">
+                    </div>
+                    <button type="submit" class="btn btn-primary col-span-2">Add Supplier</button>
+                </form>
+
+                <h3>Supplier List</h3>
+                <ul id="supplier-list" class="list-disc pl-5">
+                    <!-- Suppliers will be dynamically loaded here by app.js -->
+                </ul>
+            </section>
+
+            <!-- Categories Section -->
+            <section id="categories" style="display:none;">
+                <h2>Category Management</h2>
+                <form id="category-form">
+                    <div class="form-group">
+                        <label for="category-name">Category Name:</label>
+                        <input type="text" id="category-name" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Category</button>
+                </form>
+
+                <h3>Category List</h3>
+                <ul id="category-list" class="list-disc pl-5">
+                    <!-- Categories will be dynamically loaded here by app.js -->
+                </ul>
+            </section>
+
+            <!-- Order History Section -->
+            <section id="orders" style="display:none;">
+                <h2>Order History</h2>
+                <ul id="order-list" class="space-y-4">
+                    <!-- Order history will be dynamically loaded here by app.js -->
+                </ul>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" style="display:none;">
+                <h2>Reports</h2>
+                <p>Summary of all sales activity</p>
+                <div id="report-summary" class="dashboard-grid">
+                    <div class="metric-card">
+                        <h3>Total Orders</h3>
+                        <p id="total-orders">0</p>
+                    </div>
+                    <div class="metric-card revenue">
+                        <h3>Total Revenue</h3>
+                        <p id="total-revenue">$0.00</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Total Items Sold</h3>
+                        <p id="total-items-sold">0</p>
+                    </div>
+                </div>
+                <h3 class="mt-8">Detailed Sales Report</h3>
+                <div class="overflow-x-auto">
+                    <table id="sales-report-table" class="data-table w-full border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Order ID</th>
+                                <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Date</th>
+                                <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Items</th>
+                                <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Total</th>
+                                <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Payment Method</th>
+                                <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Payment Status</th>
+                                <th class="p-3 border border-gray-200 text-left text-sm font-semibold text-gray-600 uppercase">Customer</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-report-body">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        // This log helps confirm if index.html is being re-rendered
+        console.log("index.html script section executed.");
+    </script>
+    <script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

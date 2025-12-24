@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS Cashier Terminal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Your custom CSS file -->
+    <link rel="stylesheet" href="{% static 'css/cashier-styles.css' %}" />
+    <style>
+        /* Custom styles that might not be easily done with Tailwind or for overrides */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        :root {
+            --accent-color: #4CAF50; /* Default green */
+        }
+
+        /* Adjustments for theme and font size classes applied by JS */
+        body.light-theme {
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        body.dark-theme {
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        body.dark-theme .cashier-sidebar,
+        body.dark-theme .cashier-main-content,
+        body.dark-theme .cashier-cart-section,
+        body.dark-theme .product-card,
+        body.dark-theme .category-btn,
+        body.dark-theme .payment-method-btn,
+        body.dark-theme .modal-content,
+        body.dark-theme .table-card,
+        body.dark-theme .reservation-card,
+        body.dark-theme .delivery-order-card,
+        body.dark-theme .quick-stats-card,
+        body.dark-theme .transaction-table,
+        body.dark-theme input,
+        body.dark-theme select,
+        body.dark-theme textarea {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            border-color: #4a5568;
+        }
+        body.dark-theme .cashier-cart-section {
+            border-left-color: #4a5568;
+        }
+        body.dark-theme .product-card:hover,
+        body.dark-theme .category-btn:hover,
+        body.dark-theme .payment-method-btn:hover,
+        body.dark-theme .action-btn:hover {
+            background-color: #4a5568;
+        }
+        body.dark-theme .category-btn.active,
+        body.dark-theme .payment-method-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        body.dark-theme .data-table th {
+            background-color: #2d3748;
+            color: #cbd5e0;
+        }
+        body.dark-theme .data-table tbody tr:nth-child(even) {
+            background-color: #1a202c;
+        }
+        body.dark-theme .customer-info-group label {
+            color: #e2e8f0;
+        }
+        body.dark-theme .form-group label {
+            color: #e2e8f0;
+        }
+        /* Status Badges for Dark Theme */
+        body.dark-theme .status-pending { background-color: rgba(255, 165, 0, 0.2); color: orange; }
+        body.dark-theme .status-confirmed { background-color: rgba(0, 128, 0, 0.2); color: green; }
+        body.dark-theme .status-seated { background-color: rgba(128, 0, 128, 0.2); color: purple; }
+        body.dark-theme .status-cancelled { background-color: rgba(255, 0, 0, 0.2); color: red; }
+        body.dark-theme .status-available { background-color: rgba(0, 128, 0, 0.2); color: green; }
+        body.dark-theme .status-occupied { background-color: rgba(255, 165, 0, 0.2); color: orange; }
+        body.dark-theme .status-needs-cleaning { background-color: rgba(255, 0, 0, 0.2); color: red; }
+        body.dark-theme .status-preparing { background-color: rgba(0, 0, 255, 0.2); color: blue; }
+        body.dark-theme .status-out-for-delivery { background-color: rgba(128, 0, 128, 0.2); color: purple; }
+        body.dark-theme .status-delivered { background-color: rgba(0, 128, 0, 0.2); color: green; }
+        body.dark-theme .status-completed { background-color: rgba(0, 128, 0, 0.2); color: green; }
+        body.dark-theme .status-failed { background-color: rgba(255, 0, 0, 0.2); color: red; }
+        body.dark-theme .status-held { background-color: rgba(255, 200, 0, 0.2); color: #FFA500; } /* Orange for Held */
+        body.dark-theme .status-recalled { background-color: rgba(0, 200, 255, 0.2); color: #00C8FF; } /* Light Blue for Recalled */
+
+
+        body.font-small { font-size: 0.875rem; }
+        body.font-medium { font-size: 1rem; }
+        body.font-large { font-size: 1.125rem; }
+
+        /* General styles for layout */
+        #cashier-app {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .cashier-sidebar {
+            width: 250px;
+            background-color: #2d3748;
+            padding: 1rem;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            border-radius: 0.5rem;
+            margin: 1rem;
+        }
+        .cashier-main-content {
+            flex-grow: 1;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .cashier-cart-section {
+            width: 350px;
+            background-color: #ffffff;
+            padding: 1rem;
+            box-shadow: -2px 0 5px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            border-radius: 0.5rem;
+            margin: 1rem;
+            border-left: 1px solid #e2e8f0;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1024px) {
+            #cashier-app {
+                flex-direction: column;
+            }
+            .cashier-sidebar {
+                width: 100%;
+                margin: 0.5rem;
+            }
+            .cashier-main-content {
+                padding: 0.5rem;
+                margin: 0.5rem;
+            }
+            .cashier-cart-section {
+                width: 100%;
+                margin: 0.5rem;
+                border-left: none;
+                border-top: 1px solid #e2e8f0;
+            }
+        }
+        @media (max-width: 768px) {
+            .sales-area {
+                flex-direction: column;
+            }
+            .sales-panel.cart-section {
+                width: auto;
+            }
+        }
+
+        /* Specific styles for the Mpesa modal message */
+        #mpesa-status-message {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+        .mpesa-info-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+        .fa-spinner { animation: spin 1s linear infinite; }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Print Receipt Specific Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .receipt-container, .receipt-container * {
+                visibility: visible;
+            }
+            .receipt-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: 300px; /* Adjust as needed for receipt width */
+                margin: 0 auto;
+                padding: 10px;
+                box-sizing: border-box;
+                font-size: 12px;
+                color: black; /* Ensure black text for printing */
+            }
+            .receipt-container h2, .receipt-container h3 {
+                color: black;
+            }
+            .receipt-header, .receipt-details, .receipt-items-list, .receipt-summary, .receipt-footer {
+                margin-bottom: 10px;
+                padding-bottom: 5px;
+                border-bottom: 1px dashed #ccc;
+            }
+            .receipt-header h2 {
+                text-align: center;
+                margin: 5px 0;
+                font-size: 1.5em;
+            }
+            .receipt-header p, .receipt-footer p {
+                text-align: center;
+                margin: 2px 0;
+            }
+            .receipt-details p {
+                margin: 2px 0;
+            }
+            .receipt-items-list h3 {
+                margin-top: 0;
+                margin-bottom: 5px;
+                font-size: 1.1em;
+            }
+            .receipt-item {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 3px;
+            }
+            .receipt-item .item-name {
+                flex-grow: 1;
+                padding-right: 10px;
+            }
+            .receipt-item .item-price {
+                white-space: nowrap;
+            }
+            .receipt-summary .summary-line {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 3px;
+            }
+            .receipt-summary .total-line {
+                font-weight: bold;
+                font-size: 1.2em;
+                border-top: 1px dashed #ccc;
+                padding-top: 5px;
+                margin-top: 5px;
+            }
+        }
+
+        /* Styles for Held Orders Section */
+        .held-order-card {
+            background-color: #fef3c7; /* Light yellow */
+            border: 1px solid #fcd34d; /* Yellow border */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .held-order-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .held-order-card h4 {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #92400e; /* Darker orange */
+        }
+
+        .held-order-card p {
+            font-size: 0.9rem;
+            color: #78350f; /* Even darker orange */
+        }
+
+        .held-order-card .held-order-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .held-order-card .held-order-actions .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .held-order-card .held-order-actions .primary-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+        }
+
+        .held-order-card .held-order-actions .primary-btn:hover {
+            background-color: var(--accent-color-dark); /* Assuming a darker accent color variable */
+        }
+
+        .held-order-card .held-order-actions .delete-btn {
+            background-color: #ef4444; /* Red */
+            color: white;
+            border: none;
+        }
+
+        .held-order-card .held-order-actions .delete-btn:hover {
+            background-color: #dc2626; /* Darker red */
+        }
+
+        .held-order-card .held-order-items {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 0.5rem;
+            border-top: 1px dashed #fcd34d;
+            padding-top: 0.5rem;
+        }
+
+        .held-order-card .held-order-items li {
+            font-size: 0.85rem;
+            color: #4a2c00;
+            margin-bottom: 0.2rem;
+        }
+
+        /* Dark Theme adjustments for held order cards */
+        body.dark-theme .held-order-card {
+            background-color: #4a5568; /* Darker background for dark theme */
+            border-color: #6b7280; /* Darker border */
+            color: #e2e8f0;
+        }
+        body.dark-theme .held-order-card h4 {
+            color: #fbd38d; /* Lighter yellow-orange */
+        }
+        body.dark-theme .held-order-card p {
+            color: #cbd5e0;
+        }
+        body.dark-theme .held-order-card .held-order-items {
+            border-top-color: #6b7280;
+        }
+        body.dark-theme .held-order-card .held-order-items li {
+            color: #cbd5e0;
+        }
+    </style>
+</head>
+<body class="light-theme font-medium" id="cashier-app">
+    <!-- Sidebar -->
+    <aside class="cashier-sidebar w-64 bg-gray-800 text-white flex flex-col p-4 rounded-lg shadow-lg">
+        <div class="sidebar-header text-center mb-6">
+            <img src="{% static 'images/logo.png' %}" alt="POS Logo" class="mx-auto mb-2 w-16 h-16">
+            <h1 class="text-2xl font-bold text-green-400">POS Cashier</h1>
+        </div>
+
+        <!-- Dynamic User Profile Display -->
+        <div id="logged-in-user-profile-cashier" class="mb-6 p-3 bg-gray-700 rounded-lg flex items-center space-x-3 shadow-md">
+            <div class="avatar bg-green-500 text-white w-10 h-10 flex items-center justify-center rounded-full text-lg font-semibold">
+                <!-- Initials will be set by JS -->
+            </div>
+            <div class="user-info flex flex-col">
+                <span id="logged-in-username-cashier" class="text-lg font-semibold">Loading...</span>
+                <span id="logged-in-user-role-cashier" class="text-sm text-gray-300"></span>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu flex-grow">
+            <ul>
+                <li><a href="#" onclick="showCashierPage('sales-section-cashier')" class="flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors mb-2"><i class="fas fa-th-large mr-3"></i> Menu / Sales</a></li>
+                <li><a href="#" onclick="showCashierPage('table-services-section')" class="flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors mb-2"><i class="fas fa-concierge-bell mr-3"></i> Table Services</a></li>
+                <li><a href="#" onclick="showCashierPage('reservation-section')" class="flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors mb-2"><i class="fas fa-clipboard-list mr-3"></i> Reservations</a></li>
+                <li><a href="#" onclick="showCashierPage('delivery-section')" class="flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors mb-2"><i class="fas fa-truck mr-3"></i> Delivery Orders</a></li>
+                <li><a href="#" onclick="showCashierPage('held-orders-section')" class="flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors mb-2"><i class="fas fa-pause-circle mr-3"></i> Held Orders</a></li> {# NEW HELD ORDERS LINK #}
+                <li><a href="#" onclick="showCashierPage('accounting-section')" class="flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors mb-2"><i class="fas fa-calculator mr-3"></i> Accounting</a></li>
+                <li><a href="#" onclick="showCashierPage('settings-section')" class="flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors mb-2"><i class="fas fa-cog mr-3"></i> Settings</a></li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer mt-auto pt-4 border-t border-gray-700">
+            <a href="#" onclick="logout()" class="flex items-center justify-center p-3 rounded-lg bg-red-600 hover:bg-red-700 transition-colors text-white">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="cashier-main-content flex-grow flex flex-col gap-4">
+        <header class="cashier-header bg-white p-4 rounded-lg shadow-md flex justify-between items-center">
+            <div class="search-bar flex items-center flex-grow mr-4">
+                <i class="fas fa-search text-gray-500 mr-2"></i>
+                <input type="text" id="product-search" placeholder="Search product here..." class="w-full p-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
+            </div>
+            <div class="header-icons flex gap-4 items-center">
+                <i class="fas fa-bell text-gray-500 cursor-pointer text-lg"></i>
+                <i class="fas fa-envelope text-gray-500 cursor-pointer text-lg"></i>
+                <div class="user-avatar w-8 h-8 bg-green-500 rounded-full"></div>
+            </div>
+        </header>
+
+        <!-- Sales Section -->
+        <section id="sales-section-cashier" class="cashier-content-section flex-grow flex flex-col bg-white p-4 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold mb-4">Menu & Sales</h2>
+            <div class="flex flex-col md:flex-row gap-4 flex-grow">
+                <div class="products-panel flex-grow flex flex-col bg-white p-4 rounded-lg shadow-md">
+                    <div class="categories-nav flex flex-wrap gap-2 mb-4 p-2 bg-gray-50 rounded-lg shadow-sm">
+                        <!-- Categories will be dynamically loaded here by app.js -->
+                        <button class="category-btn active bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors" data-category="All">All<span class="ml-2 text-gray-500 text-sm">235 Items</span></button>
+                        <button class="category-btn bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors" data-category="Breakfast">Breakfast<span class="ml-2 text-gray-500 text-sm">19 Items</span></button>
+                        <button class="category-btn bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors" data-category="Soups">Soups<span class="ml-2 text-gray-500 text-sm">6 Items</span></button>
+                        <button class="category-btn bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors" data-category="Pasta">Pasta<span class="ml-2 text-gray-500 text-sm">14 Items</span></button>
+                        <button class="category-btn bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors" data-category="Main Course">Main Course<span class="ml-2 text-gray-500 text-sm">67 Items</span></button>
+                    </div>
+
+                    <div id="product-list-cashier" class="product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 flex-grow overflow-y-auto">
+                        <!-- Product cards will be dynamically loaded here by app.js -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Held Orders Section -->
+        <section id="held-orders-section" class="cashier-content-section hidden flex-grow flex-col bg-white p-4 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold mb-4">Held Orders</h2>
+            <div class="held-orders-controls flex flex-wrap gap-2 mb-4 justify-end">
+                <button id="refresh-held-orders-btn" class="action-btn bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors flex items-center">
+                    <i class="fas fa-sync-alt mr-2"></i> Refresh Held Orders
+                </button>
+            </div>
+            <div id="held-orders-grid" class="held-orders-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 flex-grow overflow-y-auto">
+                <!-- Held order cards will be dynamically loaded here by app.js -->
+            </div>
+        </section>
+
+
+        <!-- Table Services Section -->
+        <section id="table-services-section" class="cashier-content-section hidden flex-grow flex flex-col bg-white p-4 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold mb-4">Table Services Management</h2>
+            <div class="table-controls flex justify-end gap-2 mb-4">
+                <button id="refresh-tables-btn" class="action-btn bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors flex items-center">
+                    <i class="fas fa-sync-alt mr-2"></i> Refresh Tables
+                </button>
+                <button id="add-table-btn" class="action-btn bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors flex items-center">
+                    <i class="fas fa-plus-circle mr-2"></i> Add New Table
+                </button>
+            </div>
+
+            <div id="table-layout-grid" class="table-grid-container grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 flex-grow overflow-y-auto">
+                <!-- Table cards will be dynamically loaded here by app.js -->
+            </div>
+
+            <div id="table-form-modal" class="modal fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-10 hidden">
+                <div class="modal-content bg-white p-8 rounded-lg shadow-lg w-full max-w-md relative">
+                    <button class="close-modal-btn absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                    <h3 class="text-xl font-bold mb-4">Add New Table</h3>
+                    <form id="new-table-form" class="flex flex-col gap-4">
+                        <div class="form-group">
+                            <label for="table-name" class="block text-sm font-medium text-gray-700 mb-1">Table Name/Number:</label>
+                            <input type="text" id="table-name" placeholder="e.g., Table 5, Booth A" required class="p-2 border border-gray-300 rounded-md w-full">
+                        </div>
+                        <div class="form-group">
+                            <label for="table-capacity" class="block text-sm font-medium text-gray-700 mb-1">Capacity:</label>
+                            <input type="number" id="table-capacity" min="1" value="4" required class="p-2 border border-gray-300 rounded-md w-full">
+                        </div>
+                        <div class="form-actions flex justify-end gap-3 mt-4">
+                            <button type="submit" class="action-btn primary-btn bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors">Save Table</button>
+                            <button type="button" class="action-btn reset-btn bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors close-modal-btn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reservation Section -->
+        <section id="reservation-section" class="cashier-content-section hidden flex-grow flex flex-col bg-white p-4 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold mb-4">Reservation Management</h2>
+            <div class="reservation-controls flex flex-wrap gap-2 mb-4 justify-end">
+                <button id="show-add-reservation-form-btn" class="action-btn bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors flex items-center">
+                    <i class="fas fa-plus-circle mr-2"></i> Add New Reservation
+                </button>
+                <button id="refresh-reservations-btn" class="action-btn bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors flex items-center">
+                    <i class="fas fa-sync-alt mr-2"></i> Refresh Reservations
+                </button>
+            </div>
+
+            <div id="add-reservation-form" class="form-panel fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-10 hidden">
+                <div class="modal-content bg-white p-8 rounded-lg shadow-lg w-full max-w-md relative">
+                    <button class="close-modal-btn absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl" id="cancel-reservation-form-btn">&times;</button>
+                    <h3 class="text-xl font-bold mb-4">Add New Reservation</h3>
+                    <form id="new-reservation-form" class="flex flex-col gap-4">
+                        <div class="form-group">
+                            <label for="res-customer-name" class="block text-sm font-medium text-gray-700 mb-1">Customer Name:</label>
+                            <input type="text" id="res-customer-name" placeholder="Enter customer name" required class="p-2 border border-gray-300 rounded-md w-full">
+                        </div>
+                        <div class="form-group">
+                            <label for="res-customer-phone" class="block text-sm font-medium text-gray-700 mb-1">Customer Phone:</label>
+                            <input type="text" id="res-customer-phone" placeholder="Enter customer phone" required class="p-2 border border-gray-300 rounded-md w-full">
+                        </div>
+                        <div class="form-group">
+                            <label for="res-date" class="block text-sm font-medium text-gray-700 mb-1">Date:</label>
+                            <input type="date" id="res-date" required class="p-2 border border-gray-300 rounded-md w-full">
+                        </div>
+                        <div class="form-group">
+                            <label for="res-time" class="block text-sm font-medium text-gray-700 mb-1">Time:</label>
+                            <input type="time" id="res-time" required class="p-2 border border-gray-300 rounded-md w-full">
+                        </div>
+                        <div class="form-group">
+                            <label for="res-guests" class="block text-sm font-medium text-gray-700 mb-1">Number of Guests:</label>
+                            <input type="number" id="res-guests" min="1" value="2" required class="p-2 border border-gray-300 rounded-md w-full">
+                        </div>
+                        <div class="form-group">
+                            <label for="res-notes" class="block text-sm font-medium text-gray-700 mb-1">Special Requests (Optional):</label>
+                            <textarea id="res-notes" rows="3" placeholder="e.g., high chair, window seat" class="p-2 border border-gray-300 rounded-md w-full"></textarea>
+                        </div>
+                        <div class="form-actions flex justify-end gap-3 mt-4">
+                            <button type="submit" class="action-btn primary-btn bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors"><i class="fas fa-calendar-plus mr-2"></i> Save Reservation</button>
+                            <button type="button" class="action-btn reset-btn bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors"><i class="fas fa-times-circle mr-2"></i> Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="reservation-list-panel" class="orders-list-panel flex-grow flex flex-col bg-white p-4 rounded-lg shadow-md">
+                <h3 class="text-xl font-bold mb-4">Upcoming Reservations</h3>
+                <div class="filters-and-search flex flex-wrap gap-2 mb-4">
+                    <input type="date" id="reservation-date-filter" class="p-2 border border-gray-300 rounded-md flex-grow">
+                    <select id="reservation-status-filter" class="p-2 border border-gray-300 rounded-md flex-grow">
+                        <option value="All">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Seated">Seated</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <input type="text" id="reservation-search" placeholder="Search by customer name..." class="p-2 border border-gray-300 rounded-md flex-grow">
+                </div>
+                <div class="reservation-cards-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 flex-grow overflow-y-auto">
+                    <!-- Reservation cards will be dynamically loaded here by app.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Delivery Section -->
+        <section id="delivery-section" class="cashier-content-section hidden flex-grow flex flex-col bg-white p-4 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold mb-4">Delivery Order Management</h2>
+            <div class="delivery-controls flex flex-wrap gap-2 mb-4 justify-end">
+                <button id="show-add-delivery-form-btn" class="action-btn bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors flex items-center">
+                    <i class="fas fa-plus-circle mr-2"></i> Add New Delivery Order
+                </button>
+                <button id="refresh-delivery-orders-btn" class="action-btn bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors flex items-center">
+                    <i class="fas fa-sync-alt mr-2"></i> Refresh Orders
+                </button>
+            </div>
+
+            <div id="add-delivery-order-form" class="form-panel fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-10 hidden">
+                <div class="modal-content bg-white p-8 rounded-lg shadow-lg w-full max-w-2xl relative">
+                    <button class="close-modal-btn absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl" id="cancel-delivery-form-btn">&times;</button>
+                    <h3 class="text-xl font-bold mb-4">New Delivery Order</h3>
+                    <form id="delivery-order-form" class="flex flex-col gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="delivery-customer-name" class="block text-sm font-medium text-gray-700 mb-1">Customer Name</label>
+                                <input type="text" id="delivery-customer-name" placeholder="Customer Name" required class="p-2 border border-gray-300 rounded-md w-full">
+                            </div>
+                            <div>
+                                <label for="delivery-customer-phone" class="block text-sm font-medium text-gray-700 mb-1">Customer Phone</label>
+                                <input type="tel" id="delivery-customer-phone" placeholder="Customer Phone" required class="p-2 border border-gray-300 rounded-md w-full">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="delivery-address" class="block text-sm font-medium text-gray-700 mb-1">Delivery Address</label>
+                            <textarea id="delivery-address" placeholder="Full Delivery Address" rows="2" required class="p-2 border border-gray-300 rounded-md w-full"></textarea>
+                        </div>
+                        <div>
+                            <label for="delivery-notes" class="block text-sm font-medium text-gray-700 mb-1">Notes (Optional)</label>
+                            <textarea id="delivery-notes" placeholder="e.g., 'Leave at door', 'Call on arrival'" rows="2" class="p-2 border border-gray-300 rounded-md w-full"></textarea>
+                        </div>
+
+                        <h4 class="text-lg font-semibold mt-4">Order Items</h4>
+                        <div class="flex flex-col md:flex-row gap-4 flex-grow">
+                            <div class="products-panel flex-grow flex flex-col bg-white p-4 rounded-lg shadow-md">
+                                <div class="categories-nav flex flex-wrap gap-2 mb-4 p-2 bg-gray-50 rounded-lg shadow-sm" id="delivery-categories-nav">
+                                    <!-- Categories for delivery product selection -->
+                                </div>
+                                <input type="text" id="delivery-product-search" placeholder="Search products for delivery..." class="search-input w-full p-2 border border-gray-300 rounded-md mb-4">
+                                <div id="delivery-product-list" class="product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 flex-grow overflow-y-auto">
+                                    <!-- Products for delivery will be loaded here by app.js -->
+                                </div>
+                            </div>
+                            <div class="order-cart flex flex-col w-full md:w-1/3">
+                                <h3 class="text-xl font-bold mb-4">Delivery Cart</h3>
+                                <ul class="cart-items flex-grow overflow-y-auto" id="delivery-cart-list">
+                                    <!-- Delivery cart items will be loaded here by app.js -->
+                                </ul>
+                                <div class="order-summary mt-auto pt-4 border-t border-gray-200">
+                                    <div class="summary-line flex justify-between mb-2">
+                                        <span>Subtotal:</span>
+                                        <span id="delivery-subtotal">KSh 0.00</span>
+                                    </div>
+                                    <div class="summary-line flex justify-between mb-2">
+                                        <span>Tax (5%):</span>
+                                        <span id="delivery-tax">KSh 0.00</span>
+                                    </div>
+                                    <div class="summary-line total-line flex justify-between text-2xl font-bold text-green-600">
+                                        <span>Total:</span>
+                                        <span id="delivery-total">KSh 0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions flex justify-end gap-3 mt-4">
+                            <button type="submit" class="action-btn primary-btn bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors"><i class="fas fa-truck-loading mr-2"></i> Place Delivery Order</button>
+                            <button type="button" class="action-btn reset-btn bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors" id="cancel-delivery-form-btn-bottom"><i class="fas fa-times-circle mr-2"></i> Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="delivery-orders-list-panel" class="orders-list-panel flex-grow flex flex-col bg-white p-4 rounded-lg shadow-md">
+                <h3 class="text-xl font-bold mb-4">Current Delivery Orders</h3>
+                <div class="filters-and-search flex flex-wrap gap-2 mb-4">
+                    <select id="delivery-status-filter" class="p-2 border border-gray-300 rounded-md flex-grow">
+                        <option value="All">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Preparing">Preparing</option>
+                        <option value="Out for Delivery">Out for Delivery</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <select id="delivery-courier-filter" class="p-2 border border-gray-300 rounded-md flex-grow">
+                        <option value="All">All Couriers</option>
+                        <option value="John Doe">John Doe</option>
+                        <option value="Jane Smith">Jane Smith</option>
+                        <option value="David Green">David Green</option>
+                    </select>
+                    <input type="text" id="delivery-order-search" placeholder="Search by customer name/address..." class="p-2 border border-gray-300 rounded-md flex-grow">
+                </div>
+                <div class="delivery-orders-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 flex-grow overflow-y-auto">
+                    <!-- Delivery order cards will be dynamically loaded here by app.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Accounting Section -->
+        <section id="accounting-section" class="cashier-content-section hidden flex-grow flex-col bg-white p-4 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold mb-4">Accounting Summary</h2>
+            <div class="accounting-summary grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                <div class="summary-card bg-blue-100 p-4 rounded-lg shadow-md text-center">
+                    <h4 class="text-lg font-semibold text-blue-800">Today's Sales</h4>
+                    <p id="today-sales" class="text-3xl font-bold text-blue-600">KSh 0.00</p>
+                </div>
+                <div class="summary-card bg-green-100 p-4 rounded-lg shadow-md text-center">
+                    <h4 class="text-lg font-semibold text-green-800">Cash Sales</h4>
+                    <p id="cash-sales" class="text-3xl font-bold text-green-600">KSh 0.00</p>
+                </div>
+                <div class="summary-card bg-purple-100 p-4 rounded-lg shadow-md text-center">
+                    <h4 class="text-lg font-semibold text-purple-800">Card Sales</h4>
+                    <p id="card-sales" class="text-3xl font-bold text-purple-600">KSh 0.00</p>
+                </div>
+                <div class="summary-card bg-yellow-100 p-4 rounded-lg shadow-md text-center">
+                    <h4 class="text-lg font-semibold text-yellow-800">Mpesa Sales</h4>
+                    <p id="mpesa-sales" class="text-3xl font-bold text-yellow-600">KSh 0.00</p>
+                </div>
+                <div class="summary-card bg-red-100 p-4 rounded-lg shadow-md text-center">
+                    <h4 class="text-lg font-semibold text-red-800">Total Orders</h4>
+                    <p id="today-orders" class="text-3xl font-bold text-red-600">0</p>
+                </div>
+                <div class="summary-card bg-indigo-100 p-4 rounded-lg shadow-md text-center">
+                    <h4 class="text-lg font-semibold text-indigo-800">Total Tax Collected</h4>
+                    <p id="total-tax-collected" class="text-3xl font-bold text-indigo-600">KSh 0.00</p>
+                </div>
+            </div>
+
+            <div class="accounting-filters flex flex-wrap items-center gap-4 mb-4 p-4 bg-gray-50 rounded-lg shadow-sm">
+                <label for="report-start-date" class="font-medium text-gray-700">From:</label>
+                <input type="date" id="report-start-date" class="p-2 border border-gray-300 rounded-md flex-grow">
+                <label for="report-end-date" class="font-medium text-gray-700">To:</label>
+                <input type="date" id="report-end-date" class="p-2 border border-gray-300 rounded-md flex-grow">
+                <button id="generate-report-btn" class="action-btn bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors flex items-center">
+                    <i class="fas fa-file-alt mr-2"></i> Generate Report
+                </button>
+                <button id="export-report-btn" class="action-btn bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors flex items-center">
+                    <i class="fas fa-file-export mr-2"></i> Export CSV
+                </button>
+            </div>
+
+            <div class="accounting-transactions-table flex-grow overflow-x-auto bg-white rounded-lg shadow-md">
+                <table class="min-w-full divide-y divide-gray-200 data-table">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">items</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Status</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Method</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accounting-transactions-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Transaction rows will be loaded here by app.js -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings-section" class="cashier-content-section hidden flex-grow flex-col bg-white p-4 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold mb-4">UI Settings</h2>
+            <div class="settings-group bg-gray-50 p-4 rounded-lg shadow-sm mb-4">
+                <h3 class="text-xl font-semibold mb-3 text-gray-800">Theme</h3>
+                <div class="setting-item flex items-center gap-4">
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="theme" value="light" id="theme-light" class="form-radio text-green-600">
+                        <span class="ml-2 text-gray-700">Light</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="theme" value="dark" id="theme-dark" class="form-radio text-green-600">
+                        <span class="ml-2 text-gray-700">Dark</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-group bg-gray-50 p-4 rounded-lg shadow-sm mb-4">
+                <h3 class="text-xl font-semibold mb-3 text-gray-800">Font Size</h3>
+                <div class="setting-item flex items-center gap-4">
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="font-size" value="small" id="font-small" class="form-radio text-green-600">
+                        <span class="ml-2 text-gray-700">Small</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="font-size" value="medium" id="font-medium" class="form-radio text-green-600">
+                        <span class="ml-2 text-gray-700">Medium</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="font-size" value="large" id="font-large" class="form-radio text-green-600">
+                        <span class="ml-2 text-gray-700">Large</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-group bg-gray-50 p-4 rounded-lg shadow-sm mb-4">
+                <h3 class="text-xl font-semibold mb-3 text-gray-800">Accent Color</h3>
+                <div class="setting-item">
+                    <input type="color" id="accent-color-picker" class="color-picker w-24 h-12 border border-gray-300 rounded-md cursor-pointer">
+                </div>
+            </div>
+
+            <div class="settings-actions flex gap-4 mt-6">
+                <button id="save-ui-settings-btn" class="action-btn bg-green-500 text-white px-6 py-3 rounded-md hover:bg-green-600 transition-colors flex items-center">
+                    <i class="fas fa-save mr-2"></i> Save Settings
+                </button>
+                <button id="reset-ui-settings-btn" class="action-btn bg-gray-500 text-white px-6 py-3 rounded-md hover:bg-gray-600 transition-colors flex items-center">
+                    <i class="fas fa-undo mr-2"></i> Reset to Default
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Right Cart Section (Always visible on larger screens) -->
+    <aside class="cashier-cart-section flex flex-col">
+        <h3 class="text-2xl font-bold mb-4 text-gray-800">Order Cart</h3>
+        <div class="customer-info-group mb-4">
+            <label for="customer-name" class="block text-sm font-medium text-gray-700 mb-1">Name:</label>
+            <input type="text" id="customer-name" placeholder="Customer Name" class="w-full p-2 border border-gray-300 rounded-md mb-2">
+            <label for="customer-phone" class="block text-sm font-medium text-gray-700 mb-1">Phone:</label>
+            <input type="text" id="customer-phone" placeholder="Customer Phone" class="w-full p-2 border border-gray-300 rounded-md">
+        </div>
+
+        <ul class="cart-items flex-grow overflow-y-auto border-t border-b border-gray-200 py-4 mb-4" id="cart-list-cashier">
+            <!-- Cart items will be dynamically loaded here by app.js -->
+            <li class="text-center text-gray-500 py-4">No items in cart.</li>
+        </ul>
+
+        <div class="order-summary mb-4">
+            <div class="summary-line flex justify-between mb-2">
+                <span class="text-gray-700">Subtotal:</span>
+                <span id="subtotal-cashier" class="font-semibold">KSh 0.00</span>
+            </div>
+            <div class="summary-line flex justify-between mb-2">
+                <span class="text-gray-700">Tax (5%):</span>
+                <span id="tax-cashier" class="font-semibold">KSh 0.00</span>
+            </div>
+            <div class="summary-line total-line flex justify-between text-3xl font-bold text-green-600">
+                <span>Total:</span>
+                <span id="total-cashier">KSh 0.00</span>
+            </div>
+        </div>
+
+        <div class="payment-methods grid grid-cols-3 gap-2 mb-4">
+            <button class="payment-method-btn active bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors">Cash</button>
+            <button class="payment-method-btn bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors">Card</button>
+            <button class="payment-method-btn bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors">Mpesa</button>
+        </div>
+
+        <div class="action-buttons flex flex-col gap-2">
+            <button id="cashier-checkout-btn" class="action-btn checkout-btn bg-green-700 text-white px-4 py-2 rounded-md hover:bg-green-800 transition-colors w-full flex items-center justify-center">
+                <i class="fas fa-money-check-alt mr-2"></i> Checkout
+            </button>
+            <button id="clear-cart-btn-cashier" class="action-btn clear-cart-btn bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors w-full flex items-center justify-center">
+                <i class="fas fa-trash mr-2"></i> Clear Cart
+            </button>
+            <button id="hold-order-btn-cashier" class="action-btn hold-order-btn bg-yellow-600 text-white px-4 py-2 rounded-md hover:bg-yellow-700 transition-colors w-full flex items-center justify-center">
+                <i class="fas fa-pause mr-2"></i> Hold Order
+            </button>
+            <button id="print-receipt-btn-cashier" class="action-btn print-btn bg-gray-700 text-white px-4 py-2 rounded-md hover:bg-gray-800 transition-colors w-full mt-4 flex items-center justify-center hidden">
+                <i class="fas fa-print mr-2"></i> Print Last Receipt
+            </button>
+        </div>
+    </aside>
+
+    <!-- Mpesa Payment Modal -->
+    <div id="mpesa-payment-modal" class="modal fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-10 hidden">
+        <div class="modal-content bg-white p-8 rounded-lg shadow-lg w-full max-w-md relative text-center">
+            <button class="close-modal-btn absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl" id="mpesa-close-modal-btn">&times;</button>
+            <h3 class="text-xl font-bold mb-4">Mpesa Payment</h3>
+            <p id="mpesa-status-message" class="text-lg font-semibold text-gray-700">
+                <!-- Status message will be updated by JS -->
+            </p>
+            <p class="mpesa-info-text text-sm text-gray-500 mt-2">
+                (This is a simulation. In a real system, an STK push would be sent to the customer's phone.)
+            </p>
+        </div>
+    </div>
+
+    <script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>
